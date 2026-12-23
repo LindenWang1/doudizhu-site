@@ -8,7 +8,7 @@ import { CardBack } from "../CardBack";
 import { Magnetic } from "../Magnetic";
 import { PlayingCard } from "../PlayingCard";
 import { LinkButton } from "../ui/Button";
-import { WheatField } from "../WheatField";
+import { NightScene } from "../NightScene";
 import { motion } from "motion/react";
 
 /** The kitty again, face down where the page began. A hover turns it over. */
@@ -43,8 +43,8 @@ function ClosingKitty() {
 export function FinalCall() {
   const { final, paths, locale } = useCopy();
   return (
-    <section aria-labelledby="final-heading" className="night relative isolate overflow-hidden px-5 pt-28 pb-40 sm:px-8 md:pt-36 md:pb-56">
-      <WheatField className="wheat-fade absolute inset-x-0 bottom-0 -z-10 h-48 w-full sm:h-64" />
+    <section aria-labelledby="final-heading" className="night-sky relative isolate overflow-hidden px-5 pt-28 pb-40 sm:px-8 md:pt-36 md:pb-56">
+      <NightScene />
       <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
         <ClosingKitty />
         <h2 id="final-heading" className="mt-12 text-title font-bold">

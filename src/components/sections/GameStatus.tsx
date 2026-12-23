@@ -1,9 +1,37 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { featureStatus, GAME, playUrlIn, shownFeatures } from "@/lib/game";
+import tableInChinese from "@/pictures/table-zh.webp";
+import tableInEnglish from "@/pictures/table-en.webp";
+import { Lantern } from "../art/Lanterns";
 import { LandlordMark } from "../LandlordMark";
 import { LinkButton } from "../ui/Button";
+
+const TABLES: Record<string, StaticImageData> = { en: tableInEnglish, zh: tableInChinese };
+
+/** The real table, photographed in the language you're reading, between two lit lanterns. */
+function TablePicture() {
+  const { game, locale } = useCopy();
+  return (
+    <div className="relative mx-auto mb-16 max-w-6xl md:mb-24">
+      <span aria-hidden="true" className="lantern-hook absolute -top-16 -left-9 z-10 block max-xl:hidden">
+        <Lantern lit className="h-36 w-18" />
+      </span>
+      <span aria-hidden="true" className="lantern-hook absolute -top-16 -right-9 z-10 block [animation-delay:-3s] max-xl:hidden">
+        <Lantern lit className="h-36 w-18" />
+      </span>
+      <Image
+        src={TABLES[locale]}
+        alt={game.picture}
+        sizes="(min-width: 72rem) 72rem, 100vw"
+        placeholder="blur"
+        className="h-auto w-full rounded-card shadow-[0_0_0_1px_var(--color-edge),0_40px_90px_-30px_oklch(0_0_0/0.8)]"
+      />
+    </div>
+  );
+}
 
 /**
  * What the game itself offers, read only from the config. Before release it says so plainly,
@@ -14,6 +42,7 @@ export function GameStatus() {
   const features = shownFeatures();
   return (
     <section id="game" aria-labelledby="game-heading" className="relative px-5 pt-24 pb-4 sm:px-8 md:pt-32 md:pb-8">
+      {GAME.released && <TablePicture />}
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-16">
         <LandlordMark characters="桌" size={88} className="-rotate-3" />
         <div>

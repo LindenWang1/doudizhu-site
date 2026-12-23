@@ -22,7 +22,7 @@ const ORDER_CARDS = hand(RANK_ORDER, "rules-order");
 function RulesHero() {
   const { rules, paths } = useCopy();
   return (
-    <header id="top" className="night relative overflow-hidden px-5 pt-36 pb-20 sm:px-8 md:pt-44 md:pb-28">
+    <header id="top" className="night-sky relative isolate overflow-hidden px-5 pt-36 pb-20 sm:px-8 md:pt-44 md:pb-28">
       <div className="mx-auto max-w-6xl">
         <LandlordMark characters="规" size={64} className="mb-8 -rotate-6" />
         <h1 className="max-w-4xl text-title font-black">{rules.title}</h1>

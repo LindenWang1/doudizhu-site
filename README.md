@@ -47,6 +47,7 @@ links and the sitemap use it. On Vercel it's filled in for you.
 | --- | --- |
 | `src/app` | Pages for both languages, share images and global styles |
 | `src/components` | The sections of the page, the table and the cards |
+| `src/pictures` | Screenshots of the game in each language |
 | `src/i18n` | All text in both languages |
 | `src/fonts` | The Chinese fonts and the ones share images use |
 | `src/lib` | The lesson hand, practice spots and scoring |

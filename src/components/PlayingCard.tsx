@@ -1,5 +1,6 @@
 "use client";
 
+import { CourtFigure, courtOf } from "./art/CourtFigure";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { BIG_JOKER, type Card, isJoker, isRed, rankLabel, suitGlyph } from "@/lib/cards";
 
@@ -47,11 +48,19 @@ function NumberFace({ card, size }: { card: Card; size: CardSize }) {
         {rankLabel(card.rank)}
         <span className="mt-0.5 text-[0.85em]">{suitGlyph(card.suit)}</span>
       </span>
-      <span className={`absolute right-2 bottom-1.5 ${SIZES[size].pip}`} aria-hidden="true">
-        {suitGlyph(card.suit)}
-      </span>
+      {!courtOf(card.rank) && (
+        <span className={`absolute right-2 bottom-1.5 ${SIZES[size].pip}`} aria-hidden="true">
+          {suitGlyph(card.suit)}
+        </span>
+      )}
     </>
   );
+}
+
+/** The papercut general, empress or emperor. Jokers keep their brushed character here. */
+function Picture({ card }: { card: Card }) {
+  const court = isJoker(card) ? undefined : courtOf(card.rank);
+  return court ? <CourtFigure court={court} className="absolute right-[3%] bottom-[2%] h-[62%] w-[68%]" /> : null;
 }
 
 /** A static card face. Interactive wrappers (buttons) supply their own accessible name. */
@@ -66,6 +75,7 @@ export function PlayingCard({ card, size = "md", kitty = false, className = "" }
         kitty ? "shadow-landlord" : "shadow-card"
       } ${className}`}
     >
+      <Picture card={card} />
       {isJoker(card) ? <JokerFace card={card} size={size} /> : <NumberFace card={card} size={size} />}
     </span>
   );

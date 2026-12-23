@@ -268,8 +268,11 @@ export const en = {
       "The playable game is on its way. When it’s ready, this is where you’ll find it, and it’ll follow the rules you’ve just learned.",
     live: "It’s free, it runs in your browser, and there’s nothing to install.",
     soon: "Coming soon",
+    picture: "A hand in the game. You’ve beaten two plays with three queens and a four, in front of a papercut village at night.",
     features: {
       practice: { title: "Practice against the computer", body: "Two computer players fill the other seats, and they can talk you through your first hand if you’d like." },
+      puzzles: { title: "Endgame puzzles", body: "Every card is face up in these 24 puzzles, and only one first play wins." },
+      fairPlay: { title: "No ads and no coins", body: "You play straight away. Every deal has a number, so you can play the same cards again or send them to a friend." },
       aiLevels: { title: "Opponents for every level", body: "Start gentle and turn up the difficulty as you get the hang of it." },
       rooms: { title: "Private rooms", body: "Share a code with two friends and play from wherever you all are." },
       languages: { title: "English and Chinese", body: "Switch languages any time, even in the middle of a hand." },

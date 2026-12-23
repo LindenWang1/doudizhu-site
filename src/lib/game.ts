@@ -5,7 +5,7 @@
  */
 export type FeatureStatus = "live" | "soon" | "hidden";
 
-export type FeatureId = "practice" | "aiLevels" | "rooms" | "languages" | "phones" | "openSource";
+export type FeatureId = "practice" | "puzzles" | "fairPlay" | "aiLevels" | "rooms" | "languages" | "phones" | "openSource";
 
 export const GAME = {
   released: true,
@@ -13,6 +13,8 @@ export const GAME = {
   repoUrl: "https://github.com/LindenWang1/doudizhu",
   features: {
     practice: "live",
+    puzzles: "live",
+    fairPlay: "live",
     aiLevels: "live",
     rooms: "hidden",
     languages: "live",

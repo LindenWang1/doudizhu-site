@@ -13,7 +13,7 @@ import { Magnetic } from "../Magnetic";
 import { PlayingCard } from "../PlayingCard";
 import { LinkButton } from "../ui/Button";
 import { useSettledReducedMotion } from "../useSettledReducedMotion";
-import { WheatField } from "../WheatField";
+import { NightScene } from "../NightScene";
 
 const FLIP = { type: "spring", duration: 0.7, bounce: 0.15 } as const;
 const KITTY_POSES = [
@@ -114,9 +114,9 @@ export function Hero() {
       id="top"
       aria-labelledby="hero-heading"
       onPointerMove={reduceMotion ? undefined : track}
-      className="night relative isolate overflow-hidden px-5 pt-28 pb-10 sm:px-8 md:pt-36"
+      className="night-sky relative isolate overflow-hidden px-5 pt-28 pb-10 sm:px-8 md:pt-36"
     >
-      <WheatField className="wheat-fade absolute inset-x-0 bottom-0 -z-10 h-48 w-full sm:h-64" />
+      <NightScene />
       <div className="mx-auto max-w-6xl">
         <div className="relative">
           <motion.h1
