@@ -9,7 +9,7 @@ import { useCopy } from "@/i18n/LocaleProvider";
 import { STATES } from "@/lib/script";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PhraseText } from "../PhraseText";
-import { KittyCards, OpponentSeat, SeatAction, Settlement, StakeBox, YourHand } from "../table/TableParts";
+import { BidChip, KittyCards, OpponentSeat, SeatAction, Settlement, StakeBox, YourHand } from "../table/TableParts";
 import { Button } from "../ui/Button";
 import { ClothSurface } from "../ui/ClothSurface";
 import { SectionHeader } from "../ui/Section";
@@ -148,16 +148,14 @@ function Table({ beat, wide }: { beat: number; wide: boolean }) {
 function SouthSeat({ beat, wide }: { beat: number; wide: boolean }) {
   const { hand } = useCopy();
   const state = STATES[beat];
-  const role = state.landlord === "south" ? hand.landlord : state.landlord ? hand.peasant : null;
+  const role = state.landlord === "south" ? hand.landlord : state.landlord ? hand.farmer : null;
   return (
     <div className="mt-4 flex flex-col items-center gap-3">
       <YourHand state={state} wide={wide} />
       <span className="flex items-center gap-2 text-small font-semibold text-text">
         {hand.seat("south")}
         {role && <span className="text-caption font-medium text-landlord">{role}</span>}
-        {state.bids.south !== undefined && state.bids.south !== "pass" && (
-          <span className="rounded-full bg-accent px-2.5 py-0.5 text-caption font-semibold text-on-accent">{hand.bid(state.bids.south)}</span>
-        )}
+        <BidChip bid={state.bids.south} />
       </span>
     </div>
   );

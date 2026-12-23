@@ -4,7 +4,7 @@ import { ArrowCounterClockwiseIcon, MinusIcon, PlusIcon } from "@phosphor-icons/
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useId, useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
-import { type HandResult, settle } from "@/lib/scoring";
+import { type HandResult, MAX_GRABS, settle } from "@/lib/scoring";
 import { LandlordMark } from "../LandlordMark";
 import { RollingNumber } from "../RollingNumber";
 import { Button } from "../ui/Button";
@@ -12,10 +12,10 @@ import { Section } from "../ui/Section";
 import { TextLink } from "../ui/TextLink";
 import { ToggleButton } from "../ui/ToggleButton";
 
-/** The hand from the lesson: a bid of 2, one bomb, the rocket, and East going out first. */
-const LESSON_HAND: HandResult = { bid: 2, bombs: 1, rockets: 1, spring: false, landlordWins: false };
+/** The hand from the lesson: you grabbed once, then one bomb, the rocket, and East going out first. */
+const LESSON_HAND: HandResult = { grabs: 1, bombs: 1, rockets: 1, spring: false, landlordWins: false };
 const MAX_BOMBS = 6;
-const BIDS = [1, 2, 3] as const;
+const GRABS = Array.from({ length: MAX_GRABS + 1 }, (_, grabs) => grabs);
 
 function Control({ label, children }: { label: string; children: ReactNode }) {
   const labelId = useId();
@@ -64,10 +64,10 @@ function Controls({ hand, update }: { hand: HandResult; update: (change: Partial
   const { stakes } = useCopy();
   return (
     <div className="flex flex-col gap-5 rounded-panel bg-surface p-5 shadow-panel sm:p-7">
-      <Control label={stakes.bid}>
-        {BIDS.map((bid) => (
-          <ToggleButton key={bid} selected={hand.bid === bid} onClick={() => update({ bid })} className="numeric w-12">
-            {bid}
+      <Control label={stakes.grabs}>
+        {GRABS.map((grabs) => (
+          <ToggleButton key={grabs} selected={hand.grabs === grabs} onClick={() => update({ grabs })} className="numeric w-12">
+            {grabs}
           </ToggleButton>
         ))}
       </Control>
@@ -88,7 +88,7 @@ function Controls({ hand, update }: { hand: HandResult; update: (change: Partial
           {stakes.landlordWon}
         </ToggleButton>
         <ToggleButton selected={!hand.landlordWins} onClick={() => update({ landlordWins: false })}>
-          {stakes.peasantsWon}
+          {stakes.farmersWon}
         </ToggleButton>
       </Control>
     </div>
@@ -98,27 +98,32 @@ function Controls({ hand, update }: { hand: HandResult; update: (change: Partial
 type Factor = { key: string; label: string; value: string };
 
 function factorsFor(hand: HandResult, copy: ReturnType<typeof useCopy>["stakes"]): Factor[] {
-  const bombs = Array.from({ length: hand.bombs }, (_, index) => ({ key: `bomb-${index}`, label: copy.bombs, value: "×2" }));
-  const rocket = hand.rockets ? [{ key: "rocket", label: copy.rocket, value: "×2" }] : [];
-  const spring = hand.spring ? [{ key: "spring", label: copy.spring, value: "×2" }] : [];
-  return [{ key: "bid", label: copy.bid, value: String(hand.bid) }, ...bombs, ...rocket, ...spring];
+  const doublings = (key: string, label: string, count: number): Factor[] =>
+    Array.from({ length: count }, (_, index) => ({ key: `${key}-${index}`, label, value: "×2" }));
+  return [
+    { key: "base", label: copy.base, value: "1" },
+    ...doublings("grab", copy.grabs, hand.grabs),
+    ...doublings("bomb", copy.bombs, hand.bombs),
+    ...doublings("rocket", copy.rocket, hand.rockets),
+    ...doublings("spring", copy.spring, hand.spring ? 1 : 0),
+  ];
 }
 
-/** The working, written out: the bid, then one ×2 for every doubling, as a land-deed slip. */
+/** The working, written out: 1 to begin with, then one ×2 for every doubling, as a land-deed slip. */
 function Receipt({ hand }: { hand: HandResult }) {
   const { stakes } = useCopy();
   const result = settle(hand);
   const rows = [
     { label: stakes.landlord, points: result.landlord },
-    { label: stakes.peasant(1), points: result.peasants[0] },
-    { label: stakes.peasant(2), points: result.peasants[1] },
+    { label: stakes.farmer(1), points: result.farmers[0] },
+    { label: stakes.farmer(2), points: result.farmers[1] },
   ];
   return (
     <div className="theme-deed deed-rules relative flex flex-col gap-6 rounded-panel p-6 shadow-card-lifted sm:p-8">
       <LandlordMark characters="契" size={56} className="absolute top-5 right-5 -rotate-6" />
       <div>
         <p className="text-small text-text-muted">{stakes.equation}</p>
-        <ol className="mt-3 flex flex-wrap items-center gap-1.5 pr-16" aria-label={`${stakes.equation}: ${result.perPeasant} ${stakes.each}`}>
+        <ol className="mt-3 flex flex-wrap items-center gap-1.5 pr-16" aria-label={`${stakes.equation}: ${result.perFarmer} ${stakes.each}`}>
           <AnimatePresence initial={false} mode="popLayout">
             {factorsFor(hand, stakes).map((factor) => (
               <motion.li
@@ -138,7 +143,7 @@ function Receipt({ hand }: { hand: HandResult }) {
         </ol>
         <p className="mt-4 flex items-baseline gap-3">
           <span className="font-display text-title leading-none font-black text-text">
-            <RollingNumber value={result.perPeasant} decimals={0} />
+            <RollingNumber value={result.perFarmer} decimals={0} />
           </span>
           <span className="text-body text-text-muted">{stakes.each}</span>
         </p>

@@ -1,9 +1,9 @@
 /**
- * The common scoring: the winning bid (1, 2 or 3) is the stake, and every bomb, every rocket and a spring
- * each double it. The landlord settles with both peasants, so the landlord's swing is twice a peasant's.
+ * The game's scoring: the stake starts at 1, and every grab, every bomb, every rocket and a spring each
+ * double it. The landlord settles with both farmers, so the landlord's swing is twice a farmer's.
  */
 export type HandResult = {
-  bid: 1 | 2 | 3;
+  grabs: number;
   bombs: number;
   rockets: number;
   spring: boolean;
@@ -11,24 +11,21 @@ export type HandResult = {
 };
 
 export type Settlement = {
-  doublings: number;
-  multiplier: number;
-  /** What each peasant wins or loses. */
-  perPeasant: number;
+  /** What each farmer wins or loses. */
+  perFarmer: number;
   landlord: number;
-  peasants: [number, number];
+  farmers: [number, number];
 };
 
-export function settle({ bid, bombs, rockets, spring, landlordWins }: HandResult): Settlement {
-  const doublings = bombs + rockets + (spring ? 1 : 0);
-  const multiplier = 2 ** doublings;
-  const perPeasant = bid * multiplier;
+/** The caller, then each of the others, then the caller once more. */
+export const MAX_GRABS = 3;
+
+export function settle({ grabs, bombs, rockets, spring, landlordWins }: HandResult): Settlement {
+  const perFarmer = 2 ** (grabs + bombs + rockets + (spring ? 1 : 0));
   const sign = landlordWins ? 1 : -1;
   return {
-    doublings,
-    multiplier,
-    perPeasant,
-    landlord: sign * perPeasant * 2,
-    peasants: [-sign * perPeasant, -sign * perPeasant],
+    perFarmer,
+    landlord: sign * perFarmer * 2,
+    farmers: [-sign * perFarmer, -sign * perFarmer],
   };
 }

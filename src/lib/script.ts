@@ -1,12 +1,24 @@
+import {
+  applyBid,
+  applyPlay,
+  type BidAction,
+  type Card as EngineCard,
+  type Combo,
+  createGame,
+  type GameState,
+  type PlayAction,
+  type Seat as EngineSeat,
+  type SeatAction,
+} from "../engine/index.ts";
 import { byRank, type Card, hand } from "./cards.ts";
-import { classify, type Combo } from "./combos.ts";
-import { settle, type Settlement } from "./scoring.ts";
+import { classify, toEngineCard } from "./combos.ts";
+import type { Settlement } from "./scoring.ts";
 
 /** You sit south. Play goes south, then east, then west. */
 export type Seat = "south" | "east" | "west";
 export const SEATS: Seat[] = ["south", "east", "west"];
 
-export type Bid = 1 | 2 | 3 | "pass";
+export type Bid = BidAction["type"];
 
 export type ScriptEvent =
   | { type: "bid"; seat: Seat; bid: Bid }
@@ -24,11 +36,11 @@ export type TableState = {
   kittyShown: boolean;
   landlord: Seat | null;
   bids: Partial<Record<Seat, Bid>>;
-  bid: 1 | 2 | 3 | null;
   actions: Partial<Record<Seat, Action>>;
-  passesInRow: number;
-  bombs: number;
-  rockets: number;
+  /** Points each farmer stands to win or lose right now. Nothing is at stake until someone is the landlord. */
+  stake: number;
+  /** How many times the stake has doubled from 1. */
+  doublings: number;
   winner: Seat | null;
   settlement: Settlement | null;
 };
@@ -41,11 +53,14 @@ const DEALT: Record<Seat, string> = {
 const KITTY = "7d 2h 4c";
 
 /** Every card in the lesson, keyed by code, so the same card keeps the same id wherever it travels. */
-const CARD_BY_CODE = new Map<string, Card>(
-  [...Object.values(DEALT), KITTY].flatMap((codes) => codes.split(" ").map((code) => [code, hand(code, "lesson")[0]] as const)),
-);
+const DECK = [...Object.values(DEALT), KITTY].flatMap((codes) => codes.split(" ")).map((code) => ({ code, card: hand(code, "lesson")[0] }));
+const CARD_BY_CODE = new Map(DECK.map(({ code, card }) => [code, card]));
+const ENGINE_ID_BY_CARD = new Map(DECK.map(({ card }, index) => [card.id, index]));
 
 export const cardsFor = (codes: string) => codes.split(" ").map((code) => CARD_BY_CODE.get(code) as Card);
+
+const toEngine = (cards: Card[]) => cards.map((card) => toEngineCard(card, ENGINE_ID_BY_CARD.get(card.id) as number));
+const fromEngine = (cards: EngineCard[]) => cards.map((card) => DECK[card.id].card);
 
 export const KITTY_CARDS = cardsFor(KITTY);
 
@@ -53,9 +68,10 @@ export const KITTY_CARDS = cardsFor(KITTY);
 export const BEATS: ScriptEvent[][] = [
   [],
   [
-    { type: "bid", seat: "east", bid: 1 },
-    { type: "bid", seat: "west", bid: "pass" },
-    { type: "bid", seat: "south", bid: 2 },
+    { type: "bid", seat: "east", bid: "call" },
+    { type: "bid", seat: "west", bid: "pass_grab" },
+    { type: "bid", seat: "south", bid: "grab" },
+    { type: "bid", seat: "east", bid: "pass_grab" },
   ],
   [{ type: "kitty" }],
   [
@@ -83,85 +99,84 @@ export const BEATS: ScriptEvent[][] = [
   [{ type: "settle" }],
 ];
 
-export const initialState = (): TableState => ({
-  hands: { south: cardsFor(DEALT.south), east: cardsFor(DEALT.east), west: cardsFor(DEALT.west) },
-  kitty: KITTY_CARDS,
+/** The hand as the game's own engine plays it, plus the two moments the lesson holds back for a beat of their own. */
+type Lesson = { game: GameState; kittyShown: boolean; settled: boolean };
+
+const engineSeat = (seat: Seat) => SEATS.indexOf(seat) as EngineSeat;
+
+const START: Lesson = {
+  game: {
+    ...createGame(1, engineSeat("east")),
+    hands: SEATS.map((seat) => toEngine(cardsFor(DEALT[seat]))),
+    kitty: toEngine(KITTY_CARDS),
+  },
   kittyShown: false,
-  landlord: null,
-  bids: {},
-  bid: null,
-  actions: {},
-  passesInRow: 0,
-  bombs: 0,
-  rockets: 0,
-  winner: null,
-  settlement: null,
-});
+  settled: false,
+};
 
-function applyBid(state: TableState, seat: Seat, bid: Bid): TableState {
-  const raises = bid !== "pass" && (state.bid === null || bid > state.bid);
-  return {
-    ...state,
-    bids: { ...state.bids, [seat]: bid },
-    bid: raises ? bid : state.bid,
-    landlord: raises ? seat : state.landlord,
-  };
-}
-
-function applyKitty(state: TableState): TableState {
-  const landlord = state.landlord as Seat;
-  const hands = { ...state.hands, [landlord]: [...state.hands[landlord], ...state.kitty].sort(byRank) };
-  return { ...state, hands, kittyShown: true, bids: {} };
-}
-
-function applyPlay(state: TableState, seat: Seat, codes: string): TableState {
+function playOf(codes: string): PlayAction {
   const cards = cardsFor(codes);
-  const combo = classify(cards) as Combo;
-  const ids = new Set(cards.map((card) => card.id));
-  const left = state.hands[seat].filter((card) => !ids.has(card.id));
-  const newTrick = state.passesInRow >= 2 || Object.keys(state.actions).length === 0;
-  return {
-    ...state,
-    hands: { ...state.hands, [seat]: left },
-    actions: { ...(newTrick ? {} : state.actions), [seat]: { kind: "play", cards, combo } },
-    passesInRow: 0,
-    bombs: state.bombs + (combo.kind === "bomb" ? 1 : 0),
-    rockets: state.rockets + (combo.kind === "rocket" ? 1 : 0),
-    winner: left.length === 0 ? seat : state.winner,
-  };
+  return { type: "play", combo: { ...(classify(cards) as Combo), cards: toEngine(cards) } };
 }
 
-function applySettle(state: TableState): TableState {
-  const settlement = settle({
-    bid: state.bid ?? 1,
-    bombs: state.bombs,
-    rockets: state.rockets,
-    spring: false,
-    landlordWins: state.winner === state.landlord,
-  });
-  return { ...state, settlement };
-}
-
-function applyEvent(state: TableState, event: ScriptEvent): TableState {
+/** The engine throws on anything illegal or out of turn, so a lesson that breaks the rules can't be shown. */
+function applyEvent(lesson: Lesson, event: ScriptEvent): Lesson {
+  const { game } = lesson;
   switch (event.type) {
     case "bid":
-      return applyBid(state, event.seat, event.bid);
+      return { ...lesson, game: applyBid(game, engineSeat(event.seat), { type: event.bid }) };
     case "kitty":
-      return applyKitty(state);
+      return { ...lesson, kittyShown: true };
     case "play":
-      return applyPlay(state, event.seat, event.cards);
+      return { ...lesson, game: applyPlay(game, engineSeat(event.seat), playOf(event.cards)) };
     case "pass":
-      return { ...state, actions: { ...state.actions, [event.seat]: { kind: "pass" } }, passesInRow: state.passesInRow + 1 };
+      return { ...lesson, game: applyPlay(game, engineSeat(event.seat), { type: "pass" }) };
     case "settle":
-      return applySettle(state);
+      return { ...lesson, settled: true };
   }
 }
 
-/** The table after every beat, worked out once. */
-export const STATES: TableState[] = BEATS.reduce<TableState[]>((states, events) => {
-  const before = states.length === 0 ? initialState() : states[states.length - 1];
-  return [...states, events.reduce(applyEvent, before)];
-}, []);
+const isPlayAction = (action: SeatAction | null): action is PlayAction => action?.type === "play" || action?.type === "pass";
 
-/** Points each peasant stands to win or lose right now: the bid, doubled once for every bomb and rocket so far. */
-export const stakeAt = (state: TableState) => (state.bid ?? 0) * 2 ** (state.bombs + state.rockets);
+function shownAction(action: SeatAction | null): Action | undefined {
+  if (!isPlayAction(action)) return undefined;
+  return action.type === "pass" ? { kind: "pass" } : { kind: "play", cards: fromEngine(action.combo.cards), combo: action.combo };
+}
+
+function shownBid(action: SeatAction | null): Bid | undefined {
+  return action && !isPlayAction(action) ? (action.type as Bid) : undefined;
+}
+
+const bySeat = <T>(valueFor: (seat: EngineSeat) => T) =>
+  Object.fromEntries(SEATS.map((seat) => [seat, valueFor(engineSeat(seat))])) as Record<Seat, T>;
+
+const seatName = (seat: EngineSeat | null) => (seat === null ? null : SEATS[seat]);
+
+function settlementOf({ scores }: GameState): Settlement {
+  const [south, east, west] = scores;
+  return { perFarmer: Math.abs(east), landlord: south, farmers: [east, west] };
+}
+
+/** What the table shows. The engine hands over the kitty at once, so it stays out of the hand until it turns over. */
+function tableFor({ game, kittyShown, settled }: Lesson): TableState {
+  const kitty = new Set(kittyShown ? [] : KITTY_CARDS);
+  const { landlord } = game.bid;
+  return {
+    hands: bySeat((seat) => fromEngine(game.hands[seat]).filter((card) => !kitty.has(card)).sort(byRank)),
+    kitty: KITTY_CARDS,
+    kittyShown,
+    landlord: seatName(landlord),
+    bids: kittyShown ? {} : bySeat((seat) => shownBid(game.seatActions[seat])),
+    actions: bySeat((seat) => shownAction(game.seatActions[seat])),
+    stake: landlord === null ? 0 : game.multiplier,
+    doublings: Math.log2(game.multiplier),
+    winner: seatName(game.winner),
+    settlement: settled ? settlementOf(game) : null,
+  };
+}
+
+/** The table after every beat, worked out once. */
+export const STATES: TableState[] = BEATS.reduce<Lesson[]>((lessons, events) => {
+  const before = lessons.at(-1) ?? START;
+  return [...lessons, events.reduce(applyEvent, before)];
+}, []).map(tableFor);

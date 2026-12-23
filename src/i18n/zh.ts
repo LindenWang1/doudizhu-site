@@ -1,7 +1,7 @@
 import { BIG_JOKER, type Card, rankLabel, SMALL_JOKER, type Suit } from "@/lib/cards";
-import type { Combo } from "@/lib/combos";
+import { type Combo, lowestRank } from "@/lib/combos";
 import type { FeatureId } from "@/lib/game";
-import type { Seat } from "@/lib/script";
+import type { Bid, Seat } from "@/lib/script";
 import type { Copy } from "./en";
 
 const SUIT_NAMES: Record<Suit, string> = { spades: "黑桃", hearts: "红桃", clubs: "梅花", diamonds: "方块", joker: "王" };
@@ -14,24 +14,28 @@ function cardName(card: Card) {
   return `${SUIT_NAMES[card.suit]}${rankLabel(card.rank)}`;
 }
 
-const span = (combo: Combo) => `${rankLabel(combo.low ?? combo.rank)}到${rankLabel(combo.rank)}`;
+const span = (combo: Combo) => `${rankLabel(lowestRank(combo))}到${rankLabel(combo.weight)}`;
 
 const COMBO_NAMES: Record<Combo["kind"], (combo: Combo) => string> = {
-  single: (combo) => `单张${rankName(combo.rank)}`,
-  pair: (combo) => `一对${rankLabel(combo.rank)}`,
-  trio: (combo) => `三个${rankLabel(combo.rank)}`,
-  trioSingle: (combo) => `三带一，三个${rankLabel(combo.rank)}`,
-  trioPair: (combo) => `三带一对，三个${rankLabel(combo.rank)}`,
-  chain: (combo) => `顺子，${span(combo)}`,
-  pairChain: (combo) => `连对，${span(combo)}`,
+  single: (combo) => `单张${rankName(combo.weight)}`,
+  pair: (combo) => `一对${rankLabel(combo.weight)}`,
+  triple: (combo) => `三个${rankLabel(combo.weight)}`,
+  triple_single: (combo) => `三带一，三个${rankLabel(combo.weight)}`,
+  triple_pair: (combo) => `三带二，三个${rankLabel(combo.weight)}`,
+  straight: (combo) => `顺子，${span(combo)}`,
+  pair_chain: (combo) => `连对，${span(combo)}`,
   airplane: (combo) => `飞机，${span(combo)}`,
-  airplaneSingles: (combo) => `飞机带单翅膀，${span(combo)}`,
-  airplanePairs: (combo) => `飞机带对翅膀，${span(combo)}`,
-  fourTwoSingles: (combo) => `四带二，四个${rankLabel(combo.rank)}`,
-  fourTwoPairs: (combo) => `四带两对，四个${rankLabel(combo.rank)}`,
-  bomb: (combo) => `炸弹，四个${rankLabel(combo.rank)}`,
-  rocket: () => "王炸",
+  airplane_singles: (combo) => `飞机带单，${span(combo)}`,
+  airplane_pairs: (combo) => `飞机带对，${span(combo)}`,
+  four_two_singles: (combo) => `四带二，四个${rankLabel(combo.weight)}`,
+  four_two_pairs: (combo) => `四带两对，四个${rankLabel(combo.weight)}`,
+  bomb: (combo) => `炸弹，四个${rankLabel(combo.weight)}`,
+  rocket: () => "火箭",
 };
+
+const DOUBLED = ["从1倍开始", "翻倍一次", "翻倍两次", "翻倍三次"];
+
+const BID_NAMES: Record<Bid, string> = { call: "叫地主", pass_call: "不叫", grab: "抢地主", pass_grab: "不抢" };
 
 const SEAT_NAMES: Record<Seat, string> = { south: "你", east: "下家", west: "上家" };
 
@@ -41,8 +45,8 @@ export const zh: Copy = {
   meta: {
     title: "斗地主：五分钟学会这款三人牌戏",
     description: "看一手真实的牌从头打到尾，就能学会斗地主：一个地主对两个农民，规则、牌型和计分一页讲清。",
-    rulesTitle: "斗地主规则：所有牌型、叫分和计分",
-    rulesDescription: "斗地主完整规则一页看完：发牌、叫地主、所有牌型、炸弹和王炸、计分，以及各地常见的不同玩法。",
+    rulesTitle: "斗地主规则：所有牌型、叫抢地主和计分",
+    rulesDescription: "斗地主完整规则一页看完：发牌、叫地主和抢地主、所有牌型、炸弹和火箭、计分，以及各地常见的不同玩法。",
   },
   paths: { home: "/zh", rules: "/zh/rules" },
   switchLanguage: { label: "English", lang: "en", home: "/", rules: "/rules" },
@@ -87,15 +91,14 @@ export const zh: Copy = {
     intro: "这是一副真实的牌，从发牌打到结算。你坐在下方，整个教程就是这一手牌。往下滚动，或者用箭头按钮，一步一步看。",
     seat: (seat: Seat) => SEAT_NAMES[seat],
     landlord: "地主",
-    peasant: "农民",
-    pass: "不要",
-    bid: (bid: number) => `${bid}分`,
+    farmer: "农民",
+    pass: "不出",
+    bids: BID_NAMES,
     kitty: "底牌",
     cardsLeft: (count: number) => `${count}张`,
-    stake: "底注",
+    stake: "倍数",
     stakeEach: (points: number) => `每人${points}分`,
-    stakeWaiting: "由叫分决定",
-    stakeDetail: (bid: number, doublings: number) => (doublings === 0 ? `叫了${bid}分` : `叫了${bid}分，翻了${doublings}倍`),
+    stakeDetail: (doublings: number) => DOUBLED[doublings],
     step: (beat: number, total: number) => `第${beat}步，共${total}步`,
     back: "上一步",
     next: "下一步",
@@ -103,7 +106,7 @@ export const zh: Copy = {
     tableLabel: "从你的座位看到的牌桌",
     yourHand: "你的手牌",
     played: (seat: Seat, combo: string) => `${SEAT_NAMES[seat]}：${combo}`,
-    passed: (seat: Seat) => `${SEAT_NAMES[seat]}：不要`,
+    passed: (seat: Seat) => `${SEAT_NAMES[seat]}：不出`,
     settlementTitle: "结算",
     settlement: { landlord: "你（地主）", east: "下家", west: "上家" },
     beats: [
@@ -112,8 +115,8 @@ export const zh: Copy = {
         body: "一副牌五十四张，大小王都在。每人发十七张，最后三张扣在中间，这就是底牌，归最后当上地主的人。",
       },
       {
-        title: "叫分抢地主",
-        body: "每人叫一次：一分、二分、三分，或者不叫。下家先叫一分，上家不叫，你叫二分。你成了地主，叫的分就是底注，接下来你一个人对付另外两家。",
+        title: "叫地主，抢地主",
+        body: "下家先叫地主，这时是1倍。上家不抢，你来抢，倍数翻成2倍。下家可以再抢回去，但放弃了。你成了地主，接下来你一个人对付另外两家。",
       },
       {
         title: "翻开底牌",
@@ -121,23 +124,23 @@ export const zh: Copy = {
       },
       {
         title: "先把难出的牌打掉",
-        body: "你出三个5和三个6，再带上一张3和一张4当翅膀，这就是飞机。没人有更大的飞机。下家本可以用王炸压住，但留着没出。",
+        body: "你出三个5和三个6，再带上一张3和一张4当翅膀，这就是飞机。没人有更大的飞机。下家本可以用火箭压住，但留着没出。",
       },
       {
         title: "同样的牌型，只是更大",
-        body: "你出9到K的顺子，下家用10到A压住。接牌必须牌型和张数都一样，上家没有顺子，只能不要。",
+        body: "你出9到K的顺子，下家用10到A压住。接牌必须牌型和张数都一样，上家没有顺子，只能不出。",
       },
       {
         title: "炸弹能压任何牌型",
-        body: "你用四个7炸掉下家的顺子。每出一个炸弹，底注翻一倍，从二分变成四分。下家还是留着王炸，出牌权回到你手上。",
+        body: "你用四个7炸掉下家的顺子。每出一个炸弹，倍数翻一番，从2倍变成4倍。下家还是留着火箭，出牌权回到你手上。",
       },
       {
         title: "只差一张",
         body: "你出一对2。2比A大，没有哪一对能压过它，出完你手里只剩一张8。",
       },
       {
-        title: "王炸",
-        body: "下家打出两张王，这就是王炸，什么牌都压不过它，底注再翻一倍，变成八分。现在轮到下家出牌。",
+        title: "火箭",
+        body: "下家打出两张王，这就是火箭，也叫王炸，什么牌都压不过它，倍数再翻一番，变成8倍。现在轮到下家出牌。",
       },
       {
         title: "一起走完",
@@ -145,12 +148,12 @@ export const zh: Copy = {
       },
       {
         title: "结算",
-        body: "底注二分，翻了两倍。两个农民各赢八分，地主两家都要赔，所以你输十六分。要是你先出完，就是你赢十六分。",
+        body: "从1倍开始，你抢了一次地主，加上一个炸弹和一个火箭，一共翻倍三次，变成8倍。两个农民各赢八分，地主两家都要赔，所以你输十六分。要是你先出完，就是你赢十六分。",
       },
     ],
   },
   shapes: {
-    title: "所有能出的牌型，从一张3到王炸",
+    title: "所有能出的牌型，从一张3到火箭",
     intro: "先出牌的人决定牌型。后面的人必须出同样牌型、同样张数、但更大的牌，或者出炸弹。点一个牌型看看。",
     tablist: "牌型",
     orderTitle: "所有牌，从小到大",
@@ -158,18 +161,18 @@ export const zh: Copy = {
     examples: "例子",
     items: {
       single: { name: "单张", description: "一张牌。2比任何A都大，只有王比2大。" },
-      pair: { name: "对子", description: "两张同样点数的牌。大小王放在一起不是对子，是王炸。" },
-      trio: { name: "三张", description: "三张同样点数的牌。可以带一张单牌或一对，大小只看那三张。" },
-      chain: { name: "顺子", description: "五张或更多连续的点数，从3到A。2和王都不能进顺子。" },
-      pairChain: { name: "连对", description: "三对或更多连续的对子，比如556677。同样最大到A。" },
+      pair: { name: "对子", description: "两张同样点数的牌。大小王放在一起不是对子，是火箭。" },
+      triple: { name: "三张", description: "三张同样点数的牌。可以带一张单牌或一对，大小只看那三张。" },
+      straight: { name: "顺子", description: "五张或更多连续的点数，从3到A。2和王都不能进顺子。" },
+      pair_chain: { name: "连对", description: "三对或更多连续的对子，比如556677。同样最大到A。" },
       airplane: { name: "飞机", description: "两个或更多连续的三张。每个三张可以带一个翅膀，单牌或对子，但要带一样的。" },
-      fourTwo: { name: "四带二", description: "四张同样的牌带两张单牌或两对。它不是炸弹，只能压另一个四带二。" },
-      bomb: { name: "炸弹", description: "单独出的四张同样的牌。能压任何不是炸弹的牌型，每出一个，底注翻一倍。" },
-      rocket: { name: "王炸", description: "大小王一起出。没有牌能压过它，和炸弹一样让底注翻倍。" },
+      four_two: { name: "四带二", description: "四张同样的牌带两张不同的单牌或两个不同的对子。它不是炸弹，只能压另一个四带二。" },
+      bomb: { name: "炸弹", description: "单独出的四张同样的牌。能压任何不是炸弹的牌型，每出一个，倍数翻一番。" },
+      rocket: { name: "火箭", description: "大小王一起出。没有牌能压过它，和炸弹一样让倍数翻一番。" },
     },
     ladderTitle: "炸弹，从小到大",
-    ladderIntro: "大的炸弹压小的炸弹，王炸比所有炸弹都大。",
-    rocket: "王炸",
+    ladderIntro: "大的炸弹压小的炸弹，火箭比所有炸弹都大。",
+    rocket: "火箭",
   },
   puzzle: {
     title: "轮到你出牌了",
@@ -207,32 +210,33 @@ export const zh: Copy = {
       {
         opponent: "下家",
         prompt: "下家出了一张2，单张压不住。找找更厉害的。",
-        lesson: "炸弹能压任何牌型，连单张2也不例外。它还会让底注翻倍，所以值得留到这种时候用。",
+        lesson: "炸弹能压任何牌型，连单张2也不例外。它还会让倍数翻一番，所以值得留到这种时候用。",
       },
     ],
   },
   stakes: {
     title: "分数是怎么算的",
-    intro: "最后叫的分就是底注，每出一个炸弹或王炸就翻一倍。改一改下面这手牌，看看地主能赢多少、输多少。",
-    bid: "叫分",
+    intro: "从1倍开始，每抢一次地主、每出一个炸弹或火箭，倍数就翻一番。改一改下面这手牌，看看地主能赢多少、输多少。",
+    base: "起始倍数",
+    grabs: "抢地主次数",
     bombs: "炸弹数",
     fewerBombs: "少一个炸弹",
     moreBombs: "多一个炸弹",
-    rocket: "出了王炸",
+    rocket: "出了火箭",
     yes: "是",
     no: "否",
     spring: "春天",
-    springNote: "地主出完牌时两个农民一张都没出过，或者地主只出过一手牌就被农民出完了（反春）。",
+    springNote: "地主出完牌时两个农民一张都没出过，或者地主只出过一手牌就被农民出完了（反春天）。",
     winner: "谁先出完",
     landlordWon: "地主",
-    peasantsWon: "农民",
-    equation: "底注",
+    farmersWon: "农民",
+    equation: "倍数",
     each: "每个农民",
     landlord: "地主",
-    peasant: (index: number) => `农民${index}`,
+    farmer: (index: number) => `农民${index}`,
     points: (points: number) => `${points > 0 ? "+" : points < 0 ? "−" : ""}${Math.abs(points)}`,
     fromHand: "载入教程里的那手牌",
-    variants: "这是最常见的计分方法。各地玩法不同，完整规则里列出了常见的几种。",
+    variants: "各地玩法不同，完整规则里列出了常见的几种。",
     variantsLink: "看看不同玩法",
   },
   game: {
@@ -258,11 +262,11 @@ export const zh: Copy = {
       },
       {
         question: "两个农民可以商量吗？",
-        answer: "不能说自己的牌。他们是一队，但各打各的手牌，配合靠的是看懂队友出什么、什么时候不要。",
+        answer: "不能说自己的牌。他们是一队，但各打各的手牌，配合靠的是看懂队友出什么、什么时候不出。",
       },
       {
-        question: "王炸算炸弹吗？",
-        answer: "算，而且是最大的。王炸能压所有炸弹，出了以后底注也和炸弹一样翻倍。",
+        question: "火箭算炸弹吗？",
+        answer: "算，而且是最大的。火箭能压所有炸弹，出了以后倍数也和炸弹一样翻一番。",
       },
       {
         question: "2能放进顺子吗？",
@@ -270,11 +274,11 @@ export const zh: Copy = {
       },
       {
         question: "什么是春天？",
-        answer: "地主出完牌时，两个农民一张都没出过，就是春天。很少见，底注翻倍。很多地方也算反春：农民赢了，而地主只出过第一手牌。",
+        answer: "地主出完牌时，两个农民一张都没出过，就是春天。很少见，倍数翻一番。反过来也算，叫反春天：农民赢了，而地主只出过第一手牌。",
       },
       {
         question: "大家的规则都一样吗？",
-        answer: "不完全一样。有的地方不叫分，而是叫地主、抢地主；有的给翻倍设上限；有的底牌不给农民看。规则页列出了常见的几种。",
+        answer: "不完全一样。有的地方不是叫地主、抢地主，而是叫一分、二分、三分；有的给翻倍设上限；有的底牌不给农民看。规则页列出了常见的几种。",
       },
     ],
     whenUpcoming: { question: "什么时候能玩？", answer: "快了。游戏正在制作，做好的那天这一页就会放上链接。" },
@@ -308,10 +312,10 @@ export const zh: Copy = {
       },
       {
         id: "bidding",
-        title: "叫地主",
+        title: "叫地主和抢地主",
         body: [
-          "从选定的一人开始，按顺序每人叫一次：一分、二分、三分，或者不叫。叫的分必须比前面的高，有人叫三分就立即结束。",
-          "叫分最高的人当地主，一个人打。另外两人是农民，一起配合。如果三人都不叫，就重新洗牌发牌。",
+          "随机从一人开始，按顺序选择叫地主或不叫。有人叫了以后，没有选过不叫的人各有一次机会抢地主。只要有人抢，叫地主的人还可以再抢回来一次。",
+          "最后一个叫或抢的人当地主，一个人打。另外两人是农民，一起配合。每抢一次，倍数翻一番。如果三人都不叫，就重新洗牌发牌。",
         ],
       },
       {
@@ -328,14 +332,14 @@ export const zh: Copy = {
         id: "play",
         title: "出牌",
         body: [
-          "地主先出，可以出任何牌型。按顺序轮流，每人要么出同样牌型、同样张数、但更大的牌，要么不要。这一轮不要，不影响后面继续出牌。",
-          "另外两家连续不要时，这一轮结束，最后出牌的人重新出，牌型随意。",
+          "地主先出，可以出任何牌型。按顺序轮流，每人要么出同样牌型、同样张数、但更大的牌，要么不出。这一轮不出，不影响后面继续出牌。",
+          "另外两家连续不出时，这一轮结束，最后出牌的人重新出，牌型随意。",
         ],
       },
       {
         id: "bombs",
-        title: "炸弹和王炸",
-        body: ["四张同样点数的牌是炸弹，能压任何不是炸弹的牌型，大炸弹压小炸弹。王炸就是大小王一起出，比所有牌都大，炸弹也不例外。"],
+        title: "炸弹和火箭",
+        body: ["四张同样点数的牌是炸弹，能压任何不是炸弹的牌型，大炸弹压小炸弹。火箭就是大小王一起出，也叫王炸，比所有牌都大，炸弹也不例外。"],
       },
       {
         id: "winning",
@@ -346,39 +350,39 @@ export const zh: Copy = {
         id: "scoring",
         title: "计分",
         body: [
-          "最后叫的分就是底注。每个炸弹和王炸都让它翻一倍，春天也翻一倍，也就是地主出完牌时两个农民一张都没出过。大多数地方也算反春：农民出完牌时，地主只出过第一手牌，同样翻一倍。",
-          "地主和每个农民分别结算。底注二分、出过一个炸弹，每个农民输赢四分，地主输赢八分。",
+          "从1倍开始。每抢一次地主、每出一个炸弹或火箭，倍数都翻一番。春天也翻一番，也就是地主出完牌时两个农民一张都没出过。反春天同样翻一番，也就是农民出完牌时，地主只出过第一手牌。",
+          "地主和每个农民分别结算。抢过一次地主、出过一个炸弹，每个农民输赢四分，地主输赢八分。",
         ],
       },
     ],
     shapesTitle: "所有牌型",
-    shapesIntro: "下面是所有能出的牌型。其他组合，比如两张点数不同的牌，都不能出。",
+    shapesIntro: "下面是所有能出的牌型。带的牌不能和主牌同点数，大小王也不能一起被带。",
     shapeRows: [
       { name: "单张", cards: "7h", note: "任何一张牌。" },
       { name: "对子", cards: "9h 9c", note: "两张同点数。" },
       { name: "三张", cards: "Qs Qh Qc", note: "三张同点数。" },
       { name: "三带一", cards: "Qs Qh Qc 4d", note: "只比三张的大小。" },
-      { name: "三带一对", cards: "Qs Qh Qc 4d 4s", note: "只比三张的大小。" },
+      { name: "三带二", cards: "Qs Qh Qc 4d 4s", note: "只比三张的大小。" },
       { name: "顺子", cards: "3s 4h 5c 6d 7s", note: "五张或更多连续，3到A。" },
       { name: "连对", cards: "5s 5h 6c 6d 7s 7h", note: "三对或更多连续的对子。" },
       { name: "飞机", cards: "8s 8h 8c 9s 9h 9c", note: "两个或更多连续的三张。" },
-      { name: "飞机带单翅膀", cards: "8s 8h 8c 9s 9h 9c 3d 4d", note: "每个三张带一张单牌。" },
-      { name: "飞机带对翅膀", cards: "8s 8h 8c 9s 9h 9c 3d 3s Kd Ks", note: "每个三张带一对。" },
-      { name: "四带二", cards: "Js Jh Jc Jd 3s 5h", note: "不是炸弹。" },
-      { name: "四带两对", cards: "Js Jh Jc Jd 3s 3h 5h 5d", note: "不是炸弹。" },
+      { name: "飞机带单", cards: "8s 8h 8c 9s 9h 9c 3d 4d", note: "每个三张带一张单牌。" },
+      { name: "飞机带对", cards: "8s 8h 8c 9s 9h 9c 3d 3s Kd Ks", note: "每个三张带一对。" },
+      { name: "四带二", cards: "Js Jh Jc Jd 3s 5h", note: "两张不同的单牌，不是炸弹。" },
+      { name: "四带两对", cards: "Js Jh Jc Jd 3s 3h 5h 5d", note: "两个不同的对子，不是炸弹。" },
       { name: "炸弹", cards: "6s 6h 6c 6d", note: "能压任何非炸弹。" },
-      { name: "王炸", cards: "SJ BJ", note: "比什么都大。" },
+      { name: "火箭", cards: "SJ BJ", note: "比什么都大。" },
     ],
     shapeColumns: { shape: "牌型", example: "例子", note: "要点" },
     variantsTitle: "你会遇到的不同玩法",
-    variantsIntro: "斗地主各桌玩法略有不同。下面是最常遇到的差别，第一次发牌前最好先说好。",
-    variantColumns: { rule: "规则", common: "最常见", other: "也有人这样玩" },
+    variantsIntro: "斗地主各桌玩法略有不同。下面是一些可能遇到的差别，第一次发牌前最好先说好。",
+    variantColumns: { rule: "规则", common: "这里的玩法", other: "也有人这样玩" },
     variants: [
-      { rule: "怎么定地主", common: "叫一分、二分或三分，最高的当地主", other: "叫地主、抢地主，每抢一次底注翻倍" },
+      { rule: "怎么定地主", common: "叫地主、抢地主，每抢一次倍数翻一番", other: "叫一分、二分或三分，最高的当地主" },
       { rule: "底牌", common: "亮给所有人看", other: "只有地主能看" },
-      { rule: "反春", common: "地主只出过第一手牌时，底注翻倍", other: "不算" },
+      { rule: "反春天", common: "地主只出过第一手牌时，倍数翻一番", other: "不算" },
       { rule: "翻倍", common: "不设上限", other: "约定一个封顶倍数" },
-      { rule: "三人都不叫", common: "重新洗牌发牌", other: "第一个叫的人以一分当地主" },
+      { rule: "三人都不叫", common: "重新洗牌发牌", other: "第一个人必须当地主" },
     ],
     back: "回到顶部",
   },

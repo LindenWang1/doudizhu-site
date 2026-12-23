@@ -7,7 +7,7 @@ export const contentType = "image/png";
 export default function Image() {
   return shareImage({
     headline: "Dou Di Zhu",
-    tagline: ["One landlord against two peasants.", "Learn it by watching one hand."],
+    tagline: ["One landlord against two farmers.", "Learn it by watching one hand."],
     footnote: "Fight the Landlord · English and 中文",
     headlineIsHan: false,
   });

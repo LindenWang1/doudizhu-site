@@ -2,11 +2,13 @@
   "name": "doudizhu-site",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "sync-engine": "node scripts/sync-engine.mjs",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {

@@ -1,20 +1,20 @@
 import type { ComboKind } from "./combos.ts";
 
-export type ShapeId = "single" | "pair" | "trio" | "chain" | "pairChain" | "airplane" | "fourTwo" | "bomb" | "rocket";
+export type ShapeId = "single" | "pair" | "triple" | "straight" | "pair_chain" | "airplane" | "four_two" | "bomb" | "rocket";
 
 /** The nine tabs of the explorer. Each example's name comes from the rules engine, so it can't drift from the rules. */
 export const SHAPES: { id: ShapeId; examples: string[]; kinds: ComboKind[] }[] = [
   { id: "single", examples: ["3s", "2h", "BJ"], kinds: ["single"] },
   { id: "pair", examples: ["9h 9c", "2s 2d"], kinds: ["pair"] },
-  { id: "trio", examples: ["Qs Qh Qc", "Qs Qh Qc 4d", "Qs Qh Qc 4d 4s"], kinds: ["trio", "trioSingle", "trioPair"] },
-  { id: "chain", examples: ["3s 4h 5c 6d 7s", "9s Th Jc Qd Ks Ah"], kinds: ["chain"] },
-  { id: "pairChain", examples: ["5s 5h 6c 6d 7s 7h", "Ts Th Jc Jd Qs Qh Kd Kc"], kinds: ["pairChain"] },
+  { id: "triple", examples: ["Qs Qh Qc", "Qs Qh Qc 4d", "Qs Qh Qc 4d 4s"], kinds: ["triple", "triple_single", "triple_pair"] },
+  { id: "straight", examples: ["3s 4h 5c 6d 7s", "9s Th Jc Qd Ks Ah"], kinds: ["straight"] },
+  { id: "pair_chain", examples: ["5s 5h 6c 6d 7s 7h", "Ts Th Jc Jd Qs Qh Kd Kc"], kinds: ["pair_chain"] },
   {
     id: "airplane",
     examples: ["8s 8h 8c 9s 9h 9c", "8s 8h 8c 9s 9h 9c 3d 4d", "8s 8h 8c 9s 9h 9c 3d 3s Kd Ks"],
-    kinds: ["airplane", "airplaneSingles", "airplanePairs"],
+    kinds: ["airplane", "airplane_singles", "airplane_pairs"],
   },
-  { id: "fourTwo", examples: ["Js Jh Jc Jd 3s 5h", "Js Jh Jc Jd 3s 3h 5h 5d"], kinds: ["fourTwoSingles", "fourTwoPairs"] },
+  { id: "four_two", examples: ["Js Jh Jc Jd 3s 5h", "Js Jh Jc Jd 3s 3h 5h 5d"], kinds: ["four_two_singles", "four_two_pairs"] },
   { id: "bomb", examples: ["6s 6h 6c 6d", "2s 2h 2c 2d"], kinds: ["bomb"] },
   { id: "rocket", examples: ["SJ BJ"], kinds: ["rocket"] },
 ];

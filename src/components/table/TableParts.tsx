@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCopy } from "@/i18n/LocaleProvider";
 import type { Card } from "@/lib/cards";
-import { type Action, type Bid, type Seat, stakeAt, type TableState } from "@/lib/script";
+import { type Action, type Bid, type Seat, type TableState } from "@/lib/script";
 import { CardBack } from "../CardBack";
 import { LandlordMark } from "../LandlordMark";
 import { type CardSize, PlayingCard } from "../PlayingCard";
@@ -19,13 +19,15 @@ function RoleTag({ seat, landlord }: { seat: Seat; landlord: Seat | null }) {
   if (!landlord) return null;
   const isLandlord = seat === landlord;
   return (
-    <span className={`text-caption font-medium ${isLandlord ? "text-landlord" : "text-peasant"}`}>
-      {isLandlord ? hand.landlord : hand.peasant}
+    <span className={`text-caption font-medium ${isLandlord ? "text-landlord" : "text-farmer"}`}>
+      {isLandlord ? hand.landlord : hand.farmer}
     </span>
   );
 }
 
-function BidChip({ bid }: { bid: Bid | undefined }) {
+const TAKES_LANDLORD: Record<Bid, boolean> = { call: true, grab: true, pass_call: false, pass_grab: false };
+
+export function BidChip({ bid }: { bid: Bid | undefined }) {
   const { hand } = useCopy();
   return (
     <AnimatePresence>
@@ -35,17 +37,17 @@ function BidChip({ bid }: { bid: Bid | undefined }) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           className={`rounded-full px-2.5 py-0.5 text-caption font-semibold ${
-            bid === "pass" ? "bg-surface-raised text-text-muted" : "bg-accent text-on-accent"
+            TAKES_LANDLORD[bid] ? "bg-accent text-on-accent" : "bg-surface-raised text-text-muted"
           }`}
         >
-          {bid === "pass" ? hand.pass : hand.bid(bid)}
+          {hand.bids[bid]}
         </motion.span>
       )}
     </AnimatePresence>
   );
 }
 
-/** A peasant seat: name, role, bid and a stack of backs with the count of cards still held. */
+/** A farmer seat: name, role, bid and a stack of backs with the count of cards still held. */
 export function OpponentSeat({ seat, state }: { seat: Seat; state: TableState }) {
   const { hand } = useCopy();
   const count = state.hands[seat].length;
@@ -152,16 +154,14 @@ export function KittyCards({ state }: { state: TableState }) {
 
 export function StakeBox({ state }: { state: TableState }) {
   const { hand } = useCopy();
-  const stake = stakeAt(state);
-  const doublings = state.bombs + state.rockets;
   return (
     <div className="flex min-w-24 flex-col items-start rounded-control bg-page/55 px-3 py-2 shadow-ring">
       <span className="text-caption text-text-muted">{hand.stake}</span>
       <span className="font-display text-heading leading-none font-bold text-accent-text">
-        {state.bid ? <RollingNumber value={stake} decimals={0} /> : "–"}
+        {state.stake > 0 ? <RollingNumber value={state.stake} decimals={0} /> : "–"}
       </span>
       <span className="mt-1 text-caption text-text-muted">
-        {state.bid ? hand.stakeDetail(state.bid, doublings) : hand.stakeWaiting}
+        {hand.stakeDetail(state.doublings)}
       </span>
     </div>
   );
@@ -203,8 +203,8 @@ export function Settlement({ state }: { state: TableState }) {
   if (!result) return null;
   const rows = [
     { label: hand.settlement.landlord, points: result.landlord },
-    { label: hand.settlement.east, points: result.peasants[0] },
-    { label: hand.settlement.west, points: result.peasants[1] },
+    { label: hand.settlement.east, points: result.farmers[0] },
+    { label: hand.settlement.west, points: result.farmers[1] },
   ];
   return (
     <motion.div

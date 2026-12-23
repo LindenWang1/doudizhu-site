@@ -44,7 +44,7 @@
   --color-accent-text: var(--wheat-400);
   --color-on-accent: var(--indigo-975);
   --color-landlord: var(--wheat-400);
-  --color-peasant: var(--indigo-400);
+  --color-farmer: var(--indigo-400);
   --color-win: var(--wheat-300);
   --color-loss: var(--deed-500);
   --color-card-face: var(--deed-50);
@@ -162,7 +162,7 @@
     --color-text-faint: oklch(0.48 0.03 255);
     --color-accent-text: var(--wheat-700);
     --color-landlord: var(--wheat-700);
-    --color-peasant: var(--indigo-600);
+    --color-farmer: var(--indigo-600);
     --color-focus: var(--ink-900);
     background: var(--color-page);
     color: var(--color-text);
@@ -189,7 +189,7 @@
     --color-text-faint: var(--deed-500);
     --color-accent-text: var(--wheat-400);
     --color-landlord: var(--wheat-400);
-    --color-peasant: var(--indigo-400);
+    --color-farmer: var(--indigo-400);
     --color-focus: var(--deed-50);
     color: var(--color-text);
   }
