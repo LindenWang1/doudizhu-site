@@ -3,7 +3,7 @@
 import { BookOpenTextIcon, GraduationCapIcon, type Icon, PlayIcon } from "@phosphor-icons/react";
 import type { Copy } from "@/i18n/en";
 import { useCopy } from "@/i18n/LocaleProvider";
-import { GAME } from "@/lib/game";
+import { GAME, playUrlIn } from "@/lib/game";
 import { LandlordMark } from "./LandlordMark";
 import { LanguageSwitch, type PageKind } from "./LanguageSwitch";
 import { MobileNav } from "./MobileNav";
@@ -14,7 +14,7 @@ type HeaderLink = { href: string; label: string; icon: Icon };
 
 /** Play once the game is out. Until then, the lesson page offers the rules and the rules page offers the lesson. */
 function headerLink(page: PageKind, copy: Copy): HeaderLink {
-  if (GAME.released) return { href: GAME.playUrl, label: copy.header.play, icon: PlayIcon };
+  if (GAME.released) return { href: playUrlIn(copy.locale), label: copy.header.play, icon: PlayIcon };
   if (page === "rules") return { href: `${copy.paths.home}#hand`, label: copy.header.learn, icon: GraduationCapIcon };
   return { href: copy.paths.rules, label: copy.header.rules, icon: BookOpenTextIcon };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCopy } from "@/i18n/LocaleProvider";
-import { featureStatus, GAME, shownFeatures } from "@/lib/game";
+import { featureStatus, GAME, playUrlIn, shownFeatures } from "@/lib/game";
 import { LandlordMark } from "../LandlordMark";
 import { LinkButton } from "../ui/Button";
 
@@ -10,7 +10,7 @@ import { LinkButton } from "../ui/Button";
  * and no feature appears here until it's marked live or coming soon.
  */
 export function GameStatus() {
-  const { game, hero } = useCopy();
+  const { game, hero, locale } = useCopy();
   const features = shownFeatures();
   return (
     <section id="game" aria-labelledby="game-heading" className="relative px-5 pt-24 pb-4 sm:px-8 md:pt-32 md:pb-8">
@@ -22,7 +22,7 @@ export function GameStatus() {
           </h2>
           <p className="prose-measure mt-5 text-lead text-text-muted">{GAME.released ? game.live : game.upcoming}</p>
           {GAME.released && (
-            <LinkButton href={GAME.playUrl} variant="primary" size="lg" className="mt-8">
+            <LinkButton href={playUrlIn(locale)} variant="primary" size="lg" className="mt-8">
               {hero.play}
             </LinkButton>
           )}

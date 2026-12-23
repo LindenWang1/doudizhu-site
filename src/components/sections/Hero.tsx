@@ -56,7 +56,8 @@ function Kitty() {
         {KITTY_CARDS.map((card, index) => (
           <motion.span
             key={card.id}
-            initial={{ opacity: 0, y: 120, rotate: 0 }}
+            initial={{ opacity: 0, y: 120, rotate: 0, rotateY: 180 }}
+            data-entrance="face-down"
             animate={{ opacity: 1, ...KITTY_POSES[index], rotateY: shown ? 0 : 180 }}
             whileHover={{ y: KITTY_POSES[index].y - 14 }}
             transition={{ ...FLIP, delay: shown ? index * 0.09 : 0.25 + index * 0.08 }}
@@ -80,8 +81,8 @@ function Kitty() {
 }
 
 function HeroActions() {
-  const { hero } = useCopy();
-  const action = primaryAction();
+  const { hero, locale } = useCopy();
+  const action = primaryAction(locale);
   return (
     <div className="mt-8 flex flex-col items-center gap-5">
       <div className="flex flex-wrap justify-center gap-3">
@@ -121,9 +122,6 @@ export function Hero() {
           <motion.h1
             id="hero-heading"
             style={{ x: wordX, y: wordY }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
             className={`text-center text-display text-text ${zh ? "font-brush font-normal" : "font-black [font-stretch:125%]"}`}
           >
             <span aria-hidden="true">{hero.headline}</span>
@@ -132,6 +130,7 @@ export function Hero() {
           <motion.div
             style={{ rotate: markRotate }}
             className="absolute -top-14 right-[2%] hidden md:block"
+            data-entrance=""
             initial={{ opacity: 0, scale: 1.4 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.9, duration: 0.25, ease: "easeOut" }}

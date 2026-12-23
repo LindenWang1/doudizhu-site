@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useCopy } from "@/i18n/LocaleProvider";
-import { GAME } from "@/lib/game";
+import { GAME, playUrlIn } from "@/lib/game";
 import { KITTY_CARDS } from "@/lib/script";
 import { CardBack } from "../CardBack";
 import { Magnetic } from "../Magnetic";
@@ -41,7 +41,7 @@ function ClosingKitty() {
 }
 
 export function FinalCall() {
-  const { final, paths } = useCopy();
+  const { final, paths, locale } = useCopy();
   return (
     <section aria-labelledby="final-heading" className="night relative isolate overflow-hidden px-5 pt-28 pb-40 sm:px-8 md:pt-36 md:pb-56">
       <WheatField className="wheat-fade absolute inset-x-0 bottom-0 -z-10 h-48 w-full sm:h-64" />
@@ -53,7 +53,7 @@ export function FinalCall() {
         <p className="prose-measure mt-5 text-lead text-text-muted">{GAME.released ? final.live : final.upcoming}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Magnetic>
-            <LinkButton href={GAME.released ? GAME.playUrl : paths.rules} variant="primary" size="lg">
+            <LinkButton href={GAME.released ? playUrlIn(locale) : paths.rules} variant="primary" size="lg">
               {GAME.released ? final.play : final.rules}
             </LinkButton>
           </Magnetic>

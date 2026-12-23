@@ -26,8 +26,11 @@ export const FEATURE_IDS = Object.keys(GAME.features) as FeatureId[];
 export const featureStatus = (id: FeatureId): FeatureStatus => GAME.features[id];
 export const shownFeatures = () => FEATURE_IDS.filter((id) => featureStatus(id) !== "hidden");
 
+/** Opens the game in the language you were reading. */
+export const playUrlIn = (locale: string) => `${GAME.playUrl}?lang=${locale}`;
+
 /** The one decision behind every call to action: play once the game is out, learn until then. */
 export type PrimaryAction = { kind: "play"; href: string } | { kind: "learn"; href: string };
 
-export const primaryAction = (): PrimaryAction =>
-  GAME.released ? { kind: "play", href: GAME.playUrl } : { kind: "learn", href: "#hand" };
+export const primaryAction = (locale: string): PrimaryAction =>
+  GAME.released ? { kind: "play", href: playUrlIn(locale) } : { kind: "learn", href: "#hand" };

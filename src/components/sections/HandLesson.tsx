@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
-import { useLenis } from "lenis/react";
 import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { HanText } from "@/i18n/HanText";
 import { useCopy } from "@/i18n/LocaleProvider";
 import { STATES } from "@/lib/script";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useScroller } from "../SmoothScroll";
 import { PhraseText } from "../PhraseText";
 import { BidChip, KittyCards, OpponentSeat, SeatAction, Settlement, StakeBox, YourHand } from "../table/TableParts";
 import { Button } from "../ui/Button";
@@ -26,7 +26,7 @@ const SCROLL_PER_BEAT_VH = 70;
 function useScrollBeats(enabled: boolean) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [beat, setBeat] = useState(0);
-  const lenis = useLenis();
+  const scroller = useScroller();
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (progress) => {
     if (enabled) setBeat(clampBeat(Math.floor(progress * TOTAL)));
@@ -38,10 +38,10 @@ function useScrollBeats(enabled: boolean) {
       if (!track) return;
       const travel = track.offsetHeight - window.innerHeight;
       const top = track.getBoundingClientRect().top + window.scrollY + ((clampBeat(target) + 0.5) / TOTAL) * travel;
-      if (lenis) lenis.scrollTo(top, { duration: 0.9 });
+      if (scroller.current) scroller.current.scrollTo(top, { duration: 0.9 });
       else window.scrollTo({ top, behavior: "smooth" });
     },
-    [lenis],
+    [scroller],
   );
   return { trackRef, beat, goTo };
 }

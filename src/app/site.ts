@@ -6,7 +6,7 @@ export const viewport: Viewport = {
   themeColor: "#0c1220",
 };
 
-/** The public address of the site, for absolute share links and the sitemap. Set NEXT_PUBLIC_SITE_URL when deploying. */
+/** The public address of the site, for absolute share links and the sitemap. */
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE_URL = new URL(
   process.env.NEXT_PUBLIC_SITE_URL ?? (vercelHost ? `https://${vercelHost}` : "http://localhost:3218"),
@@ -33,9 +33,15 @@ export function metadataFor({ copy, page, title, description }: PageMeta): Metad
   };
 }
 
-/** Without JavaScript the scroll reveals never run, so the content they hold is shown as it is. */
+const WITHOUT_SCRIPT = [
+  "[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}",
+  "[data-entrance]{opacity:1!important;transform:none!important}",
+  "[data-entrance=face-down]{transform:rotateY(180deg)!important}",
+].join("");
+
+/** Without JavaScript the reveals and entrances never run, so what they hold is shown as it is. */
 export function NoScriptReveal() {
   return createElement("noscript", {
-    dangerouslySetInnerHTML: { __html: "<style>[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}</style>" },
+    dangerouslySetInnerHTML: { __html: `<style>${WITHOUT_SCRIPT}</style>` },
   });
 }
