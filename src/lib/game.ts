@@ -8,16 +8,16 @@ export type FeatureStatus = "live" | "soon" | "hidden";
 export type FeatureId = "practice" | "aiLevels" | "rooms" | "languages" | "phones" | "openSource";
 
 export const GAME = {
-  released: false,
+  released: true,
   playUrl: "https://lindenwang1.github.io/doudizhu/",
   repoUrl: "https://github.com/LindenWang1/doudizhu",
   features: {
-    practice: "hidden",
-    aiLevels: "hidden",
+    practice: "live",
+    aiLevels: "live",
     rooms: "hidden",
-    languages: "hidden",
-    phones: "hidden",
-    openSource: "hidden",
+    languages: "live",
+    phones: "live",
+    openSource: "live",
   } satisfies Record<FeatureId, FeatureStatus>,
 } as const;
 

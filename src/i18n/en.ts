@@ -263,6 +263,7 @@ export const en = {
   },
   game: {
     title: "The table is still being set",
+    liveTitle: "Your seat at the table is ready",
     upcoming:
       "The playable game is on its way. When it’s ready, this is where you’ll find it, and it’ll follow the rules you’ve just learned.",
     live: "It’s free, it runs in your browser, and there’s nothing to install.",
@@ -271,7 +272,7 @@ export const en = {
       practice: { title: "Practice against the computer", body: "Two computer players fill the other seats whenever you have a spare five minutes." },
       aiLevels: { title: "Opponents for every level", body: "Start gentle and turn up the difficulty as you get the hang of it." },
       rooms: { title: "Private rooms", body: "Share a code with two friends and play from wherever you all are." },
-      languages: { title: "English and Chinese", body: "Switch languages any time, and each player picks their own." },
+      languages: { title: "English and Chinese", body: "Switch languages any time, even in the middle of a hand." },
       phones: { title: "Made for phones too", body: "The table fits a phone screen, so a hand on the bus works fine." },
       openSource: { title: "Open source", body: "Every line of the rules and the computer players is public." },
     } satisfies Record<FeatureId, { title: string; body: string }>,

@@ -241,6 +241,7 @@ export const zh: Copy = {
   },
   game: {
     title: "牌桌还在布置",
+    liveTitle: "牌桌摆好了，就等你入座",
     upcoming: "可以玩的游戏正在路上。做好以后就在这里，规则就是你刚学的这些。",
     live: "免费，在浏览器里就能玩，不用安装任何东西。",
     soon: "即将推出",
@@ -248,7 +249,7 @@ export const zh: Copy = {
       practice: { title: "和电脑练习", body: "有空的五分钟，两个电脑玩家随时陪你打一局。" },
       aiLevels: { title: "难度随你选", body: "先从简单的开始，熟练了再调高难度。" },
       rooms: { title: "私人房间", body: "把房间号发给两个朋友，各自在哪儿都能一起玩。" },
-      languages: { title: "中文和英文", body: "随时切换语言，每个玩家用自己习惯的。" },
+      languages: { title: "中文和英文", body: "随时切换语言，打到一半也可以。" },
       phones: { title: "手机也能玩", body: "牌桌适配手机屏幕，坐车时打一手也没问题。" },
       openSource: { title: "开源", body: "规则和电脑玩家的每一行代码都是公开的。" },
     } satisfies Record<FeatureId, { title: string; body: string }>,

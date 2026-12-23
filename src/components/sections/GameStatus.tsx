@@ -18,7 +18,7 @@ export function GameStatus() {
         <LandlordMark characters="桌" size={88} className="-rotate-3" />
         <div>
           <h2 id="game-heading" className="text-title font-bold">
-            {game.title}
+            {GAME.released ? game.liveTitle : game.title}
           </h2>
           <p className="prose-measure mt-5 text-lead text-text-muted">{GAME.released ? game.live : game.upcoming}</p>
           {GAME.released && (
