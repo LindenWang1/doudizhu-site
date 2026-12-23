@@ -18,6 +18,7 @@ pnpm dev
 | `pnpm test` | Checks the rules, the lesson hand, the practice spots and the scoring |
 | `pnpm lint` | Lints, with a complexity limit of 10 per function |
 | `pnpm build` | Builds the site |
+| `pnpm update-fonts` | Downloads the Chinese fonts again with just the characters the site uses |
 | `pnpm sync-engine ../doudizhu` | Copies the rules engine from a checkout of the game |
 
 ## How It Fits with the Game
@@ -29,6 +30,17 @@ in the game repo, then sync.
 What the page says about the game is in `src/lib/game.ts`. While `released` is false, every Play button
 leads to the lesson.
 
+## Changing Text
+
+All text is in `src/i18n`. The Chinese fonts in `src/fonts` hold only the characters the site uses, so the
+Chinese pages load quickly. After changing Chinese text, run `pnpm update-fonts`. The tests tell you if you
+forget.
+
+## Putting It Online
+
+Set `NEXT_PUBLIC_SITE_URL` to the site's public address when you build, such as `https://example.com`. Share
+links and the sitemap use it. On Vercel it's filled in for you.
+
 ## Layout
 
 | Folder | What's there |
@@ -36,8 +48,9 @@ leads to the lesson.
 | `src/app` | Pages for both languages, share images and global styles |
 | `src/components` | The sections of the page, the table and the cards |
 | `src/i18n` | All text in both languages |
+| `src/fonts` | The Chinese fonts and the ones share images use |
 | `src/lib` | The lesson hand, practice spots and scoring |
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The fonts in `src/fonts` are under the SIL Open Font License, in `src/fonts/licenses`.

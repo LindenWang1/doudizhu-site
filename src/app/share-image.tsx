@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 // Satori, which draws these images, doesn't read oklch, so these are the site's tokens converted to hex.
@@ -13,14 +15,13 @@ const COLORS = {
 
 export const shareImageSize = { width: 1200, height: 630 };
 
-/** Fetches just the glyphs a share image needs from Google Fonts, as TrueType, which Satori can read. */
-async function googleFont(family: string, weight: number, text: string) {
-  const query = `family=${family.replace(/ /g, "+")}:wght@${weight}&text=${encodeURIComponent(text)}`;
-  const css = await (await fetch(`https://fonts.googleapis.com/css2?${query}`)).text();
-  const source = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/);
-  if (!source) throw new Error(`No TrueType source for ${family}`);
-  return (await fetch(source[1])).arrayBuffer();
-}
+const fontFile = (name: string) => readFile(join(process.cwd(), "src/fonts", name));
+
+const FONTS = Promise.all([
+  fontFile("share-brush.ttf").then((data) => ({ name: "Brush", data, weight: 400 as const })),
+  fontFile("share-display.ttf").then((data) => ({ name: "Display", data, weight: 900 as const })),
+  fontFile("share-han.ttf").then((data) => ({ name: "Han", data, weight: 500 as const })),
+]);
 
 const KITTY_POSES = [
   { rotate: -14, overlap: 0, y: 22 },
@@ -86,14 +87,7 @@ function Kitty() {
 /** The tagline comes as lines, so Chinese never breaks inside a word. */
 type ShareImageCopy = { headline: string; tagline: string[]; footnote: string; headlineIsHan: boolean };
 
-export async function shareImage({ headline, tagline: lines, footnote, headlineIsHan }: ShareImageCopy) {
-  const tagline = lines.join("");
-  const fonts = [
-    { name: "Brush", data: await googleFont("Ma Shan Zheng", 400, `地${headlineIsHan ? headline : ""}`), weight: 400 as const },
-    { name: "Display", data: await googleFont("Archivo", 900, headlineIsHan ? "Dou" : headline), weight: 900 as const },
-    { name: "Han", data: await googleFont("Noto Sans SC", 500, `${tagline}${footnote}`), weight: 500 as const },
-  ];
-
+export async function shareImage({ headline, tagline, footnote, headlineIsHan }: ShareImageCopy) {
   return new ImageResponse(
     <div
       style={{
@@ -112,13 +106,13 @@ export async function shareImage({ headline, tagline: lines, footnote, headlineI
       <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
         <div style={{ fontSize: headlineIsHan ? 150 : 100, lineHeight: 0.95, fontFamily: headlineIsHan ? "Brush" : "Display" }}>{headline}</div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 36, lineHeight: 1.3, color: COLORS.text }}>
-          {lines.map((line) => (
+          {tagline.map((line) => (
             <span key={line}>{line}</span>
           ))}
         </div>
         <div style={{ fontSize: 28, color: COLORS.wheatLight }}>{footnote}</div>
       </div>
     </div>,
-    { ...shareImageSize, fonts },
+    { ...shareImageSize, fonts: await FONTS },
   );
 }

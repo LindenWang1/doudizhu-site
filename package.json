@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "update-fonts": "node scripts/update-fonts.mjs",
     "sync-engine": "node scripts/sync-engine.mjs",
     "test": "node --test \"src/**/*.test.ts\""
   },
