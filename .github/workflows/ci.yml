@@ -1,0 +1,25 @@
+# Runs on every push and pull request: installs the pinned packages on a fresh
+# Linux machine and runs every check.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint       # includes the complexity limit of 10
+      - run: pnpm test       # rules, the lesson hand, practice spots, scoring
+      - run: pnpm build
